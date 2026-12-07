@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home Learning Planner</title>
+<meta name="theme-color" content="#2a9d8f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Study Planner">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Kantumruy+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, friendly learning dashboard for parents; tidy and soft.
+   IDEA: a school learning-management dashboard, following the user's concept image.
+   PICTURE: dashboard home with stat tiles, today's schedule, progress ring, streak card and weekly chart.
+   COLOUR and TYPE: lavender ground, white cards, violet #6c5ce7 primary; Inter with Kantumruy Pro for Khmer.
+   LAYOUT: fixed left sidebar, greeting bar, 12-column card grid; bottom tab bar on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f3fb,#0e0f1d);--panel:light-dark(#ffffff,#181a2d);--ink:light-dark(#1c1d37,#ecebfb);--mut:light-dark(#72758f,#a2a4c2);--line:light-dark(#ebeaf4,#2a2c45);--pri:#6c5ce7;--soft:light-dark(#efedfe,#262351);--sh:0 6px 24px light-dark(rgba(76,64,180,.07),rgba(0,0,0,.3));--m:#4f7cff;--e:#f59e0b;--k:#ec4899;--s:#22b35e;--red:#ef4444;--navy:light-dark(#1d2a6b,#dfe8ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,"Kantumruy Pro",system-ui,sans-serif;overflow-x:clip}
+[lang=km]{font-family:"Kantumruy Pro",sans-serif}
+.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.side{position:fixed;inset:0 auto 0 0;width:236px;background:var(--panel);border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:24px;z-index:5}
+.logo{display:flex;gap:10px;align-items:center;padding:0 8px}.logo b{display:block;font-size:17px;line-height:1.2}.logo small{color:var(--mut);font-size:12px}
+.lg{width:40px;height:40px;border-radius:12px;background:var(--pri);color:#fff;display:grid;place-items:center;flex:none}
+nav{display:flex;flex-direction:column;gap:4px}
+nav a{display:flex;gap:12px;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;color:var(--mut);text-decoration:none;font-weight:500}
+nav a:hover{color:var(--ink);background:var(--bg)}nav a.on{background:var(--soft);color:var(--pri);font-weight:600}
+.sidecard{margin-top:auto;background:var(--bg);border-radius:14px;padding:14px;font-size:13px;color:var(--mut)}.sidecard b{display:block;font-size:14px;color:var(--ink)}
+.content{margin-left:236px;padding:24px clamp(16px,3vw,36px) 40px;max-width:1340px}
+.topbar{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center;margin-bottom:22px}
+.hello{margin:0;color:var(--mut);font-size:14px}
+h1{font-size:clamp(24px,3vw,30px);line-height:1.1;margin:2px 0;text-wrap:balance}
+h2{font-size:19px;line-height:1.25;margin:0;text-wrap:balance}
+h3{font-size:17px;line-height:1.3;margin:8px 0 0}
+#status{margin:2px 0 0;font-size:13px;color:var(--mut)}
+.kids{display:flex;gap:8px;flex-wrap:wrap}
+.kid{display:flex;align-items:center;gap:10px;font:inherit;font-weight:600;min-height:50px;padding:5px 16px 5px 5px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;box-shadow:var(--sh)}
+.kid span{text-align:left;line-height:1.2}.kid small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;background:var(--m);flex:none}.kid[data-kid=y] .av{background:var(--k)}
+.kid.on{border-color:var(--pri);background:var(--soft)}
+.panel,.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 20px;box-shadow:var(--sh)}
+.panel+.panel{margin-top:18px}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.ph a{color:var(--pri);font-weight:600;font-size:14px;text-decoration:none;padding:10px 0}
+.dash{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px}.dash .panel{margin:0}
+.c12{grid-column:span 12}.c7{grid-column:span 7}.c5{grid-column:span 5}.c4{grid-column:span 4}.c3{grid-column:span 3}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:18px}
+.stat{display:flex;justify-content:space-between;gap:10px}.stat p{margin:0;color:var(--mut);font-size:13px}.stat b{display:block;font-size:30px;line-height:1.25;margin:4px 0 2px}.stat b small{font-size:15px;color:var(--mut);font-weight:500}
+.chip{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);flex:none}
+.sched{list-style:none;margin:0;padding:0}
+.sched button{display:grid;grid-template-columns:4.6em 14px minmax(0,1fr) auto;gap:12px;align-items:start;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 4px;cursor:pointer;border-radius:0}
+.sched li:last-child button{border-bottom:0}.sched button:hover{background:var(--bg)}
+.sched .tm{font-weight:600;font-size:14px;white-space:nowrap}.sched .tm small{display:block;color:var(--mut);font-weight:400}
+.dot{width:12px;height:12px;border-radius:50%;border:3px solid var(--c,var(--pri));margin-top:5px}
+.sched .ti b{display:block}.sched .ti small{color:var(--mut)}
+.pill{font-size:12px;font-weight:600;border-radius:99px;padding:2px 10px;background:color-mix(in srgb,var(--c,var(--pri)) 14%,transparent);color:var(--c,var(--pri));white-space:nowrap}
+.ring{display:flex;gap:20px;align-items:center;flex-wrap:wrap}.ring svg{width:170px;height:170px;flex:none}
+.leg{list-style:none;padding:0;margin:0;flex:1 1 160px}.leg li{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:14px}.leg li b{margin-left:auto;font-variant-numeric:tabular-nums}
+.leg i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.goal{margin:14px 0}.gh{display:flex;justify-content:space-between;font-size:14px;font-weight:600}.goal small{color:var(--mut);font-size:12px}
+.track{height:8px;border-radius:4px;background:var(--soft);margin:6px 0 2px;overflow:hidden}.track i{display:block;height:100%;background:var(--pri);border-radius:4px}
+.dash .streak{background:linear-gradient(165deg,#8170f2,#5340d6);color:#fff;border:0;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.streak .big{font-size:52px;font-weight:700;line-height:1}.streak p{margin:0;font-size:13px;color:#ecebff}
+.flame{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center}.flame .i{width:30px;height:30px}
+.fig{position:relative;min-height:230px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.scroll{overflow-x:auto}
+.strip{display:flex;gap:10px;padding:2px 2px 10px}
+.wk{flex:none;width:118px;text-align:left;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:14px;padding:10px 12px;cursor:pointer;font:inherit;position:relative}
+.wk small{display:block;height:16px;font-size:12px;color:var(--pri);font-weight:600}
+.wk b{font-size:22px;line-height:1}.wk span{display:block;font-size:12px;line-height:1.3;height:31px;overflow:hidden;color:var(--mut)}
+.wk i{display:block;height:5px;border-radius:3px;background:linear-gradient(90deg,var(--pri) var(--p),var(--soft) var(--p));margin-top:6px}
+.wk.on{border:2px solid var(--pri);background:var(--soft)}
+.wk.now::after{content:"Now";position:absolute;top:10px;right:10px;font-size:11px;background:var(--pri);color:#fff;border-radius:6px;padding:0 6px}
+.wh{margin:18px 0 16px}
+.kh{font-size:16px;margin:2px 0 0;color:var(--mut)}.muted{color:var(--mut);margin:4px 0 0;font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.s-m{--c:var(--m)}.s-e{--c:var(--e)}.s-k{--c:var(--k)}.s-s{--c:var(--s)}
+.tag{display:inline-block;font-size:12px;font-weight:600;color:var(--c,var(--pri));background:color-mix(in srgb,var(--c,var(--pri)) 13%,transparent);border-radius:99px;padding:3px 10px}
+.card p{margin:10px 0 4px}.card ol,.card ul{margin:4px 0;padding-left:22px}.card li{margin:3px 0}
+.chk{background:var(--bg);border-radius:10px;padding:8px 12px}
+.trk{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0 8px}
+.tk{font:inherit;font-size:14px;font-weight:500;min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.tk::before{content:"○ "}.tk.on{background:var(--c,var(--pri));border-color:transparent;color:#fff}.tk.on::before{content:"✓ "}
+.stars{margin-left:auto;display:flex}
+.st{font-size:24px;width:44px;height:44px;border:0;background:none;color:var(--line);cursor:pointer}.st.on{color:#f5b301}
+textarea,input{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);border-radius:12px;padding:9px 12px;background:var(--bg);color:var(--ink)}
+.tog{margin-top:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;font-weight:600;color:var(--mut)}td.t{white-space:nowrap;font-weight:600}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:18px}.grid2>.panel{margin:0}
+.bar{display:grid;grid-template-columns:9em minmax(0,1fr) 4.5em;gap:10px;align-items:center;margin:8px 0}
+.bar div{height:10px;border-radius:5px;background:var(--soft);overflow:hidden}.bar div i{display:block;height:100%;background:var(--c);border-radius:5px}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.big{font-size:clamp(40px,6vw,52px);font-weight:700;line-height:1}
+.heat td,.heat th{text-align:center;padding:4px}.heat button{width:100%;min-height:36px;border:0;border-radius:8px;cursor:pointer;font:inherit;font-size:13px;color:var(--ink);background:color-mix(in srgb,var(--c) calc(var(--v)*28%),var(--bg))}
+.ms label{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer}.ms input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--pri)}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin:12px 0 8px}
+.set label{font-size:14px;color:var(--mut)}
+.btn{position:relative;display:inline-flex;align-items:center;font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:0 18px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.btn:focus-within{outline:3px solid var(--pri);outline-offset:2px}
+nav .mb{display:none}.appbar{display:none}
+.hi{background:light-dark(#d6eeea,#17302d);border-radius:20px;padding:18px 18px 16px}
+.hi h1{font-size:26px;color:var(--navy)}.hi p{margin:4px 0 12px;color:var(--mut)}
+.prog{display:flex;align-items:center;gap:12px;font-weight:600;font-size:14px;white-space:nowrap}.prog .track{flex:1;height:12px;border-radius:6px;margin:0;background:light-dark(#ffffff,#0f201e)}.prog .track i{background:var(--pri)}
+.sec{display:flex;align-items:center;gap:8px;margin:22px 0 10px;color:var(--navy)}.sec h2{font-size:22px}.sec a{margin-left:auto;color:var(--pri);font-weight:600;font-size:14px;text-decoration:none;padding:10px 0}
+.plan{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.item{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:10px 12px;box-shadow:var(--sh)}
+.item.next{background:light-dark(#e2ecfb,#18253d);border-color:light-dark(#c9daf7,#2a3c5e)}
+.ck{width:44px;height:44px;border-radius:50%;border:2px solid light-dark(#cfd9d6,#3a4e4b);background:none;display:grid;place-items:center;cursor:pointer;color:#fff;padding:0}
+.ck.on{background:#4caf50;border-color:#4caf50}.ck .i{width:24px;height:24px;stroke-width:3}.next .ck:not(.on){border-color:#4f7cff;background:#4f7cff}
+.it{background:none;border:0;padding:4px 0;text-align:left;font:inherit;color:var(--ink);cursor:pointer;min-height:44px}
+.it b{display:block;font-size:16px;line-height:1.3}.it small{font-size:13px;color:var(--c,var(--mut))}
+.starchip{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;white-space:nowrap;border-radius:99px;padding:5px 10px;background:light-dark(#fdf0c4,#3a3115);color:light-dark(#5e4700,#ffe7a3)}
+.starchip .i{width:16px;height:16px;stroke:#f5b301}.starchip.on .i{fill:#f5b301}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,104px),1fr));gap:10px}
+.bdg{border-radius:16px;padding:12px 8px;text-align:center;background:color-mix(in srgb,var(--b) 32%,var(--panel));font-size:13px;font-weight:600;line-height:1.25}
+.bdg span{width:48px;height:48px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;background:var(--b);color:#fff}.bdg small{display:block;font-weight:400;color:var(--mut);margin-top:4px}
+.b3{grid-template-columns:repeat(3,minmax(0,1fr))}.bdg.off{filter:grayscale(1);opacity:.5}
+.total{display:flex;justify-content:center;align-items:center;gap:8px;margin:14px auto 0;max-width:340px;border-radius:99px;padding:10px 18px;font-weight:700;background:light-dark(#fde9a8,#3a3115);color:light-dark(#4a3800,#ffe7a3)}
+.total .i{stroke:#c99700;fill:#f5b301}
+.menu{list-style:none;margin:0;padding:0}.menu a{display:flex;align-items:center;gap:12px;min-height:52px;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line);font-weight:500}.menu li:last-child a{border:0}.menu a::after{content:"›";margin-left:auto;color:var(--mut);font-size:20px}
+@media(max-width:1100px){.c4,.c3{grid-column:span 6}.c5{grid-column:span 12}}
+@media(max-width:900px){:root{--bg:light-dark(#eaf6f3,#0c1615);--panel:light-dark(#fffdf8,#142321);--pri:#2a9d8f;--soft:light-dark(#dcefeb,#1c3431);--ink:light-dark(#1d2a5e,#e6f2f0);--line:light-dark(#e2ebe8,#26403c)}
+.topbar{display:none}nav .dk{display:none}nav a.mb{display:flex}nav span.mb{display:inline}
+.appbar{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:4;background:light-dark(#9fd8d3,#1a3a37);margin:-24px -16px 16px;padding:12px 16px;border-radius:0 0 20px 20px}
+.appbar b{font-size:24px;color:var(--navy);flex:1;line-height:1.1}.abi{width:48px;height:48px;border-radius:50%;background:var(--panel);display:grid;place-items:center;color:var(--navy);flex:none}
+#kids2 .kid{padding:0;border-radius:50%;box-shadow:none;border:3px solid transparent;background:none;min-height:0}#kids2 .kid>span:last-child{display:none}#kids2 .av{width:44px;height:44px}#kids2 .kid.on{border-color:#fff}
+nav a.on{background:none;color:var(--pri)}
+.side{inset:auto 0 0 0;width:auto;padding:6px 4px;flex-direction:row;border-right:0;border-top:1px solid var(--line)}.logo,.sidecard{display:none}nav{flex-direction:row;flex:1;justify-content:space-around}nav a{flex:1;flex-direction:column;gap:2px;font-size:11px;padding:6px 2px;min-height:52px;justify-content:center}.content{margin-left:0;padding-bottom:100px}.dash{grid-template-columns:minmax(0,1fr)}.dash>*{grid-column:auto}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.bar{grid-template-columns:6.5em minmax(0,1fr) 4em}.kid{padding-right:12px}}
+@media(prefers-reduced-motion:no-preference){.bar div i,.track i{transition:width .5s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+<div class="logo"><span class="lg"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg></span><div><b>Home Learning</b><small lang="km">ផែនការរៀននៅផ្ទះ</small></div></div>
+<nav aria-label="Sections"><a href="#home"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span class="dk">Dashboard</span><span class="mb">Home</span></a><a href="#week"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5zM4 19.5A1.5 1.5 0 0 0 5.5 21H20"/></svg><span class="dk">This week</span><span class="mb">Planner</span></a><a class="dk" href="#timetable"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Timetable</span></a><a class="dk" href="#progress"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/></svg><span>Progress</span></a><a href="#badges"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg><span>Badges</span></a><a class="dk" href="#guide"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><span>Setup</span></a><a class="mb" href="#profile"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span>Profile</span></a></nav>
+<div class="sidecard" id="sidecard"></div>
+</aside>
+<div class="content">
+<header class="appbar"><span class="abi"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4M3 7h2M3 12h2M3 17h2"/></svg></span><b>Study Planner</b><div class="kids" id="kids2"></div></header>
+<header class="topbar"><div><p class="hello" id="hello"></p><h1 id="who">Home Learning Planner</h1><p id="status">Loading saved progress…</p></div><div class="kids" id="kids"></div></header>
+<main id="main"></main>
+</div></div>
+<script>
+{
+// Lesson = [title, teach (Monday), practise exercises (Tue–Thu), Friday check]
+const W=[
+{th:'All About Me & My Family',kh:'ខ្លួនខ្ញុំ និងគ្រួសារ',tog:['Family tree poster with names in English and Khmer','PE: home obstacle course (time it, try to beat it Friday)','Music: learn a Khmer children’s song from a grandparent'],
+o:{m:['Place value to 1,000,000','Build 6-digit numbers on a place-value chart (HTh, TTh, Th, H, T, O). Read and write them in words, then round to the nearest 10, 100 and 1,000.',['Write in words: 405,218 and 90,007','Partition 736,452 into its place values','Order smallest to largest: 54,302 · 54,032 · 45,320 · 53,999','Round 286,749 to the nearest 1,000 and 10,000','Make the largest and smallest 6-digit numbers from 7, 0, 3, 9, 1, 5'],'5 quick questions on reading, writing, ordering and rounding (aim for 4/5)'],
+e:['Personal narrative: “A day I remember”','Read a short memoir extract and spot first person, past tense and feelings. Plan with a 5-box story map; write in paragraphs that each start with a topic sentence.',['List 10 strong past-tense verbs (raced, whispered…)','Write a topic sentence for 3 different memories','Draft 3 paragraphs: before, the event, how I felt','Spelling: though, through, rough, cough, enough, bought'],'Read the narrative aloud; spell the 6 -ough words'],
+k:['Consonant series review and family words','Sort the 33 consonants into the two series (អឃោសៈ / ឃោសៈ). Read family words: ឪពុក ម្ដាយ បង ប្អូន ជីដូនជីតា.',['Write all 33 consonants from memory, in order','Copy and read 8 family words','Write 5 sentences about your family, e.g. ខ្ញុំមានបងប្អូនពីរនាក់។','Dictation: 10 words read by a parent'],'Read the 5 sentences aloud without help; dictation 8/10'],
+s:['Skeleton, muscles and senses','Label 10 main bones (skull, ribs, spine, femur…). Show how muscles work in pairs (biceps and triceps) with a cardboard arm model.',['Label a skeleton diagram','Measure arm span against height for 3 family members and compare','Build a cardboard arm with elastic bands','Write 3 reasons we need a skeleton'],'Explain muscle pairs in own words; label 8 of 10 bones']},
+y:{m:['Counting and numbers to 20','Count real objects (beans, blocks) to 20, touching each one. Match numeral cards to groups. Write 0–10 in a sand tray, then on paper.',['Count 5 sets of household objects and write each number','Trace numerals 0–10, then write them alone','Number hunt: find 10 numbers around the house','Fill the gaps: 1, 2, _, 4, _, 6 … 20'],'Counts 20 objects correctly; writes 0–10'],
+e:['Letter sounds s, a, t, p, i, n','One sound a day with an action (s = snake hiss). Blend: s-a-t → sat. Write own name starting with a capital letter.',['Sound hunt: 3 things starting with s, a, t and p','Blend and read: sat, pin, tap, nap, tin, pat','Trace and write each letter 5 times','Write first name 3 times'],'Says all 6 sounds; reads 4 of 6 words'],
+k:['Consonants ក ខ គ ឃ ង','Say each consonant clearly with a picture word, then trace it big in the air, in sand, then on paper.',['Trace ក ខ គ ឃ ង five times each','Match letter cards to the sounds you say','Find the letter ក hidden in a picture and colour it','Sing the Khmer alphabet song together'],'Names all 5 letters shown in random order'],
+s:['My body and five senses','Name body parts with “Simon says”. Explore the senses with a mystery box (touch), smell jars and a taste test.',['Draw and label: head, arms, legs, hands, feet','Mystery box: guess 5 objects by touch','Sort pictures by the sense we use','Sound walk outside: say everything you hear'],'Names the 5 senses and matching body parts']}},
+
+{th:'My Home & Community',kh:'ផ្ទះ និងសហគមន៍',tog:['Neighbourhood walk; draw a map with a key','Life skills: help cook rice and lay the table','Art: build a cardboard model of your street'],
+o:{m:['Adding and subtracting large numbers','Column addition and subtraction with exchanging, up to 6 digits. Estimate first by rounding, then check with the inverse operation.',['24,617 + 38,895 and 70,004 − 26,358','Estimate, then calculate: 412,350 + 99,870','Word problem: a school has 1,248 pupils, 379 leave; 512 join. How many now?','Find the missing digits in a column sum (parent writes 3)'],'4 calculations plus 1 word problem, with estimates'],
+e:['Descriptive writing and letters','Build expanded noun phrases (“the narrow, noisy lane beside the market”). Learn informal letter layout: address, date, greeting, paragraphs, sign-off.',['Turn 6 plain nouns into expanded noun phrases','Describe your bedroom using all five senses','Write a letter to a cousin describing your neighbourhood','Proofread with a checklist: capitals, commas, paragraphs'],'Letter has correct layout and 5+ expanded noun phrases'],
+k:['Subscript consonants (ជើងអក្សរ)','Show how a subscript sits under a consonant: ផ្ទះ ផ្សារ ស្ពាន ក្រុង. Practise reading pairs slowly, then at speed.',['Copy 10 words that use subscripts','Read a short paragraph about your neighbourhood','Label 8 places on your map in Khmer (ផ្សារ សាលារៀន មន្ទីរពេទ្យ…)','Dictation: 10 subscript words'],'Reads 10 subscript words correctly; dictation 7/10'],
+s:['Materials and their properties','Test household materials: hard or soft, flexible or rigid, waterproof or absorbent, transparent or opaque. Link each property to its use in a house.',['Sort 12 objects in a property table','Fair test: which fabric absorbs the most water?','Explain why roofs, windows and doors use different materials','Draw a house and label the material of each part'],'Names a property and use for 5 materials']},
+y:{m:['One more, one less','Use a number line on the floor from 0 to 20. Jump forward for one more, back for one less.',['Jump game: one more than 7, 12, 19','Write the number before and after 5, 11, 16','Fill a 0–20 number line with missing numbers','Build towers of blocks: one more each time'],'Says one more and one less for 5 numbers'],
+e:['Letter sounds m, d, g, o, c, k','Teach the new sounds with actions; blend 3-sound words. First sight words: I, the, a.',['Blend and read: dog, cat, map, kid, cod, dig','Sight-word flashcards: I, the, a','Make words with letter cards','Read: “I can tap the pot.”'],'Reads 6 words and 3 sight words'],
+k:['Consonants ច ឆ ជ ឈ ញ','Introduce one consonant a day with a picture and a movement. Review ក–ង every day.',['Trace ច ឆ ជ ឈ ញ five times each','Letter snap card game with 10 letters','Shape letters from playdough','Point to letters as a parent says them'],'Names 10 consonants learned so far'],
+s:['Rooms and community helpers','Name the rooms at home and what we do in each. Talk about helpers: doctor, teacher, farmer, police officer.',['Draw your home and name the rooms','Match helpers to their tools','Role-play a shop or clinic','Thank-you card for a helper you know'],'Names 4 rooms and 4 helpers and what they do']}},
+
+{th:'Plants & Gardens',kh:'រុក្ខជាតិ និងសួនច្បារ',tog:['Plant a small garden plot or pots together','Art: leaf printing and bark rubbing','PE: garden relay races'],
+o:{m:['Multiplication','Drill times tables to 12 daily (5 minutes). Teach short multiplication (3-digit × 1-digit) and the grid method for 2-digit × 2-digit.',['Times-table race: 30 mixed facts in 3 minutes','346 × 7 and 1,258 × 4','Grid method: 34 × 26 and 57 × 43','Seeds problem: 24 pots with 15 seeds each. How many seeds?'],'Tables quiz 25/30; 3 written multiplications'],
+e:['Instructions: “How to grow a bean”','Study features: title, equipment list, numbered steps, imperative verbs, time words. Write while doing the real experiment.',['Underline the imperative verbs in a recipe','Write numbered instructions for planting a seed','Add time connectives: first, next, after two days','Test the instructions: a parent follows them exactly'],'Instructions a parent can follow without questions'],
+k:['Independent vowels (ស្រៈពេញតួ)','Read and write the common independent vowels ឥ ឦ ឧ ឪ ឯ ឱ and find them in words such as ឪពុក ឯង.',['Copy each independent vowel 5 times','Find 5 words using them in a book','Read a short text about plants','Write 5 plant names in Khmer (ឈើ ផ្កា ស្លឹក ឫស ផ្លែ)'],'Reads all 6 vowels and 5 plant words'],
+s:['Plant life cycle and photosynthesis','Seed, germination, growth, flower, pollination, seed. Plants make food from sunlight, water and carbon dioxide. Set up a fair test: beans with and without light.',['Draw and label the life cycle','Bean experiment: change one variable, record daily','Dissect a flower: petal, stamen, stigma','Explain photosynthesis in 3 sentences'],'Explains the fair test and labels the life cycle']},
+y:{m:['Addition within 10','Number bonds to 10 with ten-frames and fingers. Read and write the + and = symbols.',['All bonds to 10 with beans and a ten-frame','Write 6 sums: 3 + 4 = ?','Number-bond rainbow drawing','Dice game: roll two dice, add (up to 10)'],'Knows 6 bonds to 10 quickly'],
+e:['Sounds e, u, r, h, b, f, l','Continue the phonics sounds; read simple sentences pointing to each word.',['Blend: hen, bug, red, hat, bed, fun, leg','Read: “The red hen is in the hut.”','Write 4 words a parent says','Sight words: is, in, it, to'],'Reads a 6-word sentence by blending'],
+k:['Consonants ដ ឋ ឌ ឍ ណ','New letters with pictures; play “letter detective” in a Khmer storybook.',['Trace ដ ឋ ឌ ឍ ណ five times each','Find these letters in a storybook','Matching game: 15 letters to sounds','Write ក ខ គ from memory'],'Names 15 consonants learned so far'],
+s:['Parts of a plant','Roots, stem, leaves, flower, fruit. Plant a seed in a clear cup and watch the roots grow.',['Label a plant picture','Plant a bean in a clear cup with wet tissue','Draw the bean each day','Taste-sort fruits and vegetables'],'Names 4 parts of a plant and what plants need']}},
+
+{th:'Animals of Cambodia',kh:'សត្វនៅកម្ពុជា',tog:['Art: clay animals of Cambodia','PE: animal yoga and animal walks','Month 1 review day: look back at the progress page together'],
+o:{m:['Division and Month 1 review','Short division (bus-stop method) with remainders; interpret remainders in context. Review weeks 1–3.',['864 ÷ 6, 1,935 ÷ 5 and 2,407 ÷ 8 (remainders)','A ferry takes 9 people. How many trips for 75 people?','Mixed review: 10 questions from weeks 1–3','Make up 2 division word problems for the family'],'Month 1 test: 15 questions (aim for 12/15)'],
+e:['Report: endangered animals','Non-chronological report with a heading, subheadings, facts and fronted adverbials (“In the wild, …”). Research one animal: Irrawaddy dolphin, sun bear or giant ibis.',['Write 10 facts as research notes','Add fronted adverbials to 5 sentences','Write a 4-section report with subheadings','Make a fact box and a glossary of 5 words'],'Report with subheadings, facts and 3+ fronted adverbials'],
+k:['Diacritics and comprehension','Learn the common signs (៉ ៊ ់ ៍ ៌) and how they change sounds. Read an animal passage and answer questions.',['Copy 10 words with diacritics','Read an animal passage aloud twice','Answer 5 comprehension questions in Khmer','Write 5 animal names (ដំរី ត្រី សត្វស្លាប ខ្លា ពស់)'],'Month 1 check: read 1 paragraph aloud and answer 4/5 questions'],
+s:['Classification and food chains','Vertebrates and invertebrates; the 5 vertebrate groups. Build a food chain from Tonle Sap lake: plant → fish → bird.',['Sort 15 animal cards into groups','Draw 2 food chains with arrows','Explain what happens if one animal disappears','Make a Tonle Sap habitat poster'],'Classifies 10 animals; draws a food chain correctly']},
+y:{m:['Subtraction within 10 and review','Take away with objects, then on a number line. Review counting and bonds to 10.',['Act out: 8 frogs, 3 jump away','Write 6 take-away sums','Number-line jumps backwards','Review: one more, one less, bonds to 10'],'Month 1 check: 10 questions on counting, + and −'],
+e:['ss, ff, ll, ck and sh, ch','Double letters at the ends of words; two letters making one sound (sh, ch).',['Read: duck, bell, shop, chip, fish, kiss','Sort words into sh and ch','Write a caption for an animal picture','Review all sounds learned so far'],'Month 1 check: says 25 sounds; reads 8 words'],
+k:['Review the first 20 consonants','Mix all 20 letters learned in games. Add the next row: ត ថ ទ ធ ន.',['Trace ត ថ ទ ធ ន','Letter bingo with 20 letters','Write 5 letters from memory','Read the letters on a chart quickly'],'Month 1 check: names 15 of 20 consonants'],
+s:['Farm and wild animals','Sort farm animals from wild ones. What do animals eat? Where do they live?',['Sort animal pictures: farm or wild','Match animals to their food','Make animal masks','Act out animal movements'],'Sorts 8 animals and says what each eats']}},
+
+{th:'Water & the Mekong',kh:'ទឹក និងទន្លេមេគង្គ',tog:['Paper boat race in a tub','Water-safety talk and rules poster','Visit a river or lake if possible; sketch what you see'],
+o:{m:['Fractions: equivalent and simplest form','Show equivalence with fraction walls and paper folding. Simplify using common factors; compare fractions with the same numerator or denominator.',['Find 3 equivalent fractions for 2/3 and 3/4','Simplify 12/16, 15/25 and 18/24','Compare with < or >: 3/5 and 4/7, 5/8 and 3/4','Fold paper to prove 1/2 = 4/8'],'6 fraction questions, correct with explanations'],
+e:['Poetry: water and rivers','Read 3 water poems. Identify similes, metaphors and personification. Write a free-verse poem about the Mekong.',['Find 5 similes and metaphors in the poems','Write 6 similes about water','Draft a 3-verse river poem','Perform it with expression'],'Poem uses 2 similes, 1 metaphor and 1 personification'],
+k:['Khmer numerals and a river poem','Read and write ០ ១ ២ ៣ ៤ ៥ ៦ ៧ ៨ ៩ and large numbers. Learn a short Khmer poem or song about the river.',['Write 1–100 in Khmer numerals','Convert 10 numbers between Khmer and Western numerals','Copy and learn 4 lines of a Khmer poem','Write 4 sentences about the Mekong'],'Reads any 3-digit Khmer number; recites the poem'],
+s:['The water cycle and clean water','Evaporation, condensation, precipitation, collection. Build a water-cycle bag on a window. Make a sand-and-gravel filter.',['Draw and label the water cycle','Water-cycle bag on a sunny window: observe 3 days','Build a filter; compare dirty and filtered water','Why should we still boil filtered water? Explain'],'Explains the 4 stages with a diagram']},
+y:{m:['Numbers to 50: tens and ones','Bundle straws into tens. Show 2-digit numbers as tens and ones.',['Make 23, 35 and 41 with straw bundles','Count by 10s to 50','Write numbers 21–50','Order 5 numbers from smallest to largest'],'Says tens and ones in 5 numbers'],
+e:['th, ng, qu; sentences','Capital letter at the start, full stop at the end. Read and write short sentences.',['Read: thin, ring, queen, that, song','Fix 5 sentences that are missing capitals or full stops','Write 2 sentences about water','Sight words: he, she, we, me'],'Writes 1 correct sentence alone'],
+k:['Consonants ប ផ ព ភ ម','New row with pictures; daily review of earlier letters.',['Trace ប ផ ព ភ ម','Letter fishing game with paper fish','Sort letters you know and letters you are learning','Point and read the 25 letters on the chart'],'Names 20 of 25 consonants'],
+s:['Float or sink','Predict, then test which things float. Where does our water come from?',['Float-or-sink test with 10 objects','Draw a results chart','Make a foil boat: how many coins before it sinks?','Talk: where does tap water come from?'],'Predicts and explains 3 results']}},
+
+{th:'Weather & Seasons',kh:'អាកាសធាតុ និងរដូវ',tog:['Sky painting: sunny day versus storm','Music and movement: rain-stick and weather dance','Life skills: what to pack for rainy season'],
+o:{m:['Fractions: add, subtract and fraction of amounts','Add and subtract fractions with the same denominator; convert between mixed numbers and improper fractions. Find a fraction of an amount.',['3/8 + 4/8, 7/10 − 3/10, 2 1/4 + 1 3/4','Convert 11/4 and 17/5 to mixed numbers','Find 3/5 of 40 and 2/3 of 36','Rainfall problem with fractions (parent writes 2)'],'5 questions; explains one method aloud'],
+e:['Explanation text: how storms form','Features: causal conjunctions (because, therefore, as a result), present tense, a diagram. Write an explanation of a monsoon.',['Join 8 sentence pairs with causal conjunctions','Plan with a flowchart','Write the explanation with a labelled diagram','Edit: vary sentence openers'],'Clear sequence with 4+ causal conjunctions'],
+k:['Paragraph writing and punctuation','Use ។ to end sentences and ៗ for repetition. Write a weather paragraph: ថ្ងៃនេះ ភ្លៀងខ្លាំង…',['Copy a paragraph and circle each ។ and ៗ','Weather vocabulary: ភ្លៀង ក្ដៅ ខ្យល់ ពពក រដូវវស្សា','Write a 6-sentence weather paragraph','Read it aloud to the family'],'Paragraph of 6 sentences with correct punctuation'],
+s:['Weather data and seasons','Cambodia has a rainy and a dry season. Build a rain gauge and thermometer chart; record daily and graph it.',['Build a rain gauge from a bottle','Record temperature and rain for 5 days','Draw a bar chart of the results','Compare Cambodia’s seasons with those of a temperate country'],'Reads own data and explains one pattern']},
+y:{m:['Adding and subtracting within 20','Count on from the bigger number; use a number line to 20.',['Count on: 9 + 4, 12 + 5, 15 + 3','Number-line subtraction: 17 − 4, 14 − 6','Dice game to 20','Write 5 sums about raindrops'],'5 of 6 sums correct'],
+e:['ai, ee, oa; weather words','Long vowel sounds in weather words: rain, sleet, coat, tree.',['Read: rain, wait, tree, see, boat, coat','Weather diary: one sentence a day','Match words to weather pictures','Write: “It is a hot day.”'],'Reads 6 long-vowel words'],
+k:['Consonants យ រ ល វ ស ហ ឡ អ','Finish all 33 consonants. Sing the full alphabet song.',['Trace the last 8 consonants','Full alphabet song pointing to the chart','Find 10 letters in a newspaper','Alphabet puzzle: put cards in order'],'Points to all 33 letters during the song'],
+s:['Weather symbols','Learn symbols for sun, rain, cloud and wind. Keep a daily weather chart.',['Daily weather chart with stickers','Draw what to wear for each weather','Make a wind spinner','Count sunny and rainy days on Friday'],'Names 4 weather types and reads the chart']}},
+
+{th:'Food & Healthy Bodies',kh:'អាហារ និងសុខភាព',tog:['Cook a healthy Khmer meal together (older child reads the recipe)','PE: skipping challenge; count and graph it','Health: hand-washing song and routine'],
+o:{m:['Decimals and money','Tenths and hundredths on place-value charts; link to fractions (0.25 = 1/4). Add and subtract decimals with money.',['Write as decimals: 3/10, 47/100, 1/4, 3/4','Order: 0.5, 0.45, 0.405, 0.54','Shopping bill: add 3 prices with decimals','Change from $10 after buying $6.35'],'6 questions mixing fractions, decimals and money'],
+e:['Persuasive writing: a healthy food advert','Persuasive features: rhetorical questions, modal verbs (should, must, could), facts and opinions. Design a poster and a 1-minute advert.',['Spot persuasive tricks in 3 real adverts','Rewrite 5 sentences using modal verbs','Design a healthy snack poster','Script and perform a 1-minute advert'],'Advert uses 3 persuasive features'],
+k:['Reading and writing a recipe','Read a Khmer recipe (e.g. សម្លម្ជូរ). Notice command verbs and measurements. Write your own recipe.',['Read the recipe and list the ingredients','Underline the command verbs (ដាក់ លាយ ចម្អិន)','Write a recipe for a simple snack','Read it while cooking with a parent'],'Recipe has ingredients and 5 clear steps'],
+s:['Digestion and nutrients','Follow food from mouth to intestines. Food groups: carbohydrates, proteins, fats, vitamins. Measure sugar in drinks.',['Label the digestive system','Sugar experiment: read labels and measure in teaspoons','Plan a balanced day of meals','Model digestion with a plastic bag and crackers'],'Explains digestion in order; names 4 nutrients']},
+y:{m:['2D and 3D shapes','Find circles, squares, triangles and rectangles; cubes, spheres and cylinders in the kitchen.',['Shape hunt in the kitchen','Sort 10 objects into 2D and 3D','Make shape pictures from paper','Count sides and corners'],'Names 4 flat and 3 solid shapes'],
+e:['oo, ar, or; writing a list','Read food words; write a shopping list with a capital letter for each item.',['Read: food, spoon, jar, corn, fork','Write a shopping list of 5 foods','Label a picture of your lunch','Sight words: you, are, my, was'],'Writes a list of 5 words'],
+k:['First vowels: ា ិ ី','Join consonants with vowels to read syllables: កា គី មី តា ទា.',['Read 10 syllables with ា','Read words: ទា (duck), តា (grandpa)','Write 5 syllables a parent says','Picture-word matching'],'Reads 8 of 10 syllables'],
+s:['Healthy food and clean hands','Sort everyday foods from treat foods. Germs and hand washing: glitter-germs demo.',['Sort food pictures on a plate','Glitter hand-washing experiment','Draw your healthy lunch','Learn the 20-second washing song'],'Explains why we wash hands; sorts 6 foods']}},
+
+{th:'Angkor & Our History',kh:'អង្គរ និងប្រវត្តិសាស្ត្រ',tog:['Art: draw or build Angkor Wat from boxes','Dance: Apsara hand gestures','Museum or temple visit if possible; otherwise a virtual tour'],
+o:{m:['Measurement, perimeter and area','Convert mm, cm, m and km; g and kg; ml and l. Perimeter and area of rectangles; compound shapes. Use Angkor Wat’s moat as a real problem.',['Convert: 3.4 km to m, 2,500 g to kg, 750 ml to l','Perimeter and area of 3 rectangles','Area of an L-shaped room','Moat problem: about 1.5 km by 1.3 km. Find the perimeter'],'Month 2 test: 15 questions from weeks 5–8'],
+e:['Myths and legends: Preah Thong and Neang Neak','Story structure (opening, build-up, problem, resolution, ending). Dialogue punctuation. Retell the legend, then write your own legend.',['Story-map the legend in 5 boxes','Punctuate 6 lines of dialogue','Write your own legend about a place you know','Peer-review with a checklist'],'Month 2 check: a legend with correct dialogue punctuation'],
+k:['Reading a Khmer legend','Read a children’s version of ព្រះថោង នាងនាគ. Find the main events and characters; write a summary.',['Read the story in two sittings','List the characters and their traits','Write a 5-sentence summary','Answer 5 questions about the story'],'Month 2 check: reads 1 page aloud and summarises'],
+s:['The Khmer Empire and its engineering','Timeline of the Khmer Empire. How the barays (reservoirs) stored water for rice farming. Compare then and now.',['Make a timeline with 6 key events','Model a baray with soil and water','Compare daily life then and now in a table','Interview a grandparent about the past'],'Explains how barays helped farming']},
+y:{m:['Measuring length and weight','Longer and shorter, heavier and lighter. Measure with hand spans and blocks.',['Measure 5 things in hand spans','Order 3 objects by length','Balance-scale test with a coat hanger','Which is heavier? Guess, then check'],'Month 2 check: compares and measures 4 objects'],
+e:['Story retell: beginning, middle, end','Listen to a story; retell it with 3 pictures. Sight words review.',['Draw 3 pictures for a story','Retell the story using the pictures','Write one sentence under each picture','Sight-word bingo'],'Month 2 check: retells in order; reads 15 sight words'],
+k:['Vowels ុ ូ ើ','Join these vowels to known consonants and read syllables slowly: កុ ពូ ជើ, then words such as ជើង (leg).',['Read 10 syllables with ុ and ូ','Write 5 syllables a parent says','Vowel-spinner game','Review: ទា, តា, មី'],'Month 2 check: knows all 33 consonants and 6 vowels'],
+s:['Old and new; building temples','Compare old and new objects. Build a temple with blocks; talk about why temples are special.',['Sort pictures: long ago or today','Build a block temple with towers','Look at photos of Angkor and describe them','Draw your temple'],'Says 3 differences between old and new']}},
+
+{th:'Earth & Space',kh:'ផែនដី និងលំហអាកាស',tog:['Make a solar-system mobile','Evening stargazing; sketch the moon','PE: planet-orbit running game'],
+o:{m:['Angles and 2D shapes','Acute, right, obtuse and reflex angles; measure with a protractor. Properties of triangles and quadrilaterals.',['Measure 8 angles with a protractor','Classify 6 triangles','Find angles in your house: list 10','Angles on a straight line add to 180°: 4 problems'],'Measures 5 angles to within 2°'],
+e:['Science-fiction story and relative clauses','Use relative clauses (who, which, where) to add detail. Plan and write a short space adventure.',['Add relative clauses to 8 sentences','Invent a planet: a description using all 5 senses','Write the story (400 words)','Edit for tense and paragraphing'],'Story with 4+ relative clauses'],
+k:['Compound words and proverbs','Read an information text about space; find compound words. Learn 3 Khmer proverbs from a grandparent and explain them.',['Space words: ព្រះអាទិត្យ ព្រះច័ន្ទ ផ្កាយ ផែនដី','Find 6 compound words in a text','Write down 3 proverbs and their meanings','Write 5 sentences about the night sky'],'Explains 2 proverbs in own words'],
+s:['The solar system and moon phases','Planets in order, day and night (Earth’s rotation), the year (orbit). Keep a moon diary.',['Model day and night with a torch and a ball','Scale-distance model of the planets on a long string','Moon diary: draw it every night for 7 days','Write 5 facts about one planet'],'Explains day and night; orders the 8 planets']},
+y:{m:['Patterns and ordinal numbers','Repeating patterns with colours and shapes. First, second, third… in a race.',['Continue 5 bead or block patterns','Make your own pattern','Line up toys: who is 1st, 2nd, 3rd?','Count to 100 by 10s'],'Copies and continues 3 patterns'],
+e:['ur, ow, oi, ear; space words','New sounds in space words: sun, moon, star, rocket.',['Read: turn, cow, coin, near, star','Label a space picture','Write: “I can see the moon.”','Read a short space book together'],'Reads 6 words with the new sounds'],
+k:['Vowels ែ ៃ ោ ៅ','Read simple words: ដៃ (hand), គោ (cow), ទៅ (go), នៅ (at).',['Read 8 words with the new vowels','Draw and label ដៃ and គោ','Write 4 words a parent says','Word-picture matching'],'Reads 6 of 8 words'],
+s:['Day and night','Sun, moon and stars. What do we do in the day and at night?',['Sort activities: day or night','Torch-and-ball day and night model','Draw the sky at night','Make a paper moon and stars'],'Explains why we have day and night simply']}},
+
+{th:'Materials & Forces',kh:'សម្ភារៈ និងកម្លាំង',tog:['Paper aeroplane contest: measure distances','Ramp racing with toy cars','Life skills: fix or recycle something at home'],
+o:{m:['Data: tables, bar charts and line graphs','Collect data from science experiments. Choose suitable scales; draw and interpret bar and line graphs.',['Make a tally and bar chart of family favourites','Line graph of the bean height data from week 3','Answer 6 questions about a graph','Find the mean of 5 numbers'],'Draws an accurate graph with title, axes and scale'],
+e:['Recount of an experiment; formal and informal','Write a scientific recount: aim, method, results, conclusion. Notice the passive voice (“the water was heated”).',['Change 6 sentences to the passive','Sort phrases into formal and informal','Write up the parachute experiment','Present the findings to the family'],'Recount with all 4 sections and formal language'],
+k:['Letter writing in Khmer','Layout of a Khmer letter; polite words. Write to a relative about what you are learning.',['Read a sample letter','List polite phrases','Draft a letter','Write the final copy neatly and send it'],'Letter has the correct layout and polite language'],
+s:['Forces: gravity, friction, air resistance','Push and pull; measure friction on different surfaces; test parachutes of different sizes.',['Friction test: slide a shoe on 4 surfaces','Parachute test: 3 sizes, 3 timed drops each','Draw force arrows on 4 pictures','Explain why a feather falls slower than a stone'],'Names the forces in 3 situations and explains them']},
+y:{m:['Telling the time','O’clock and half past; the days of the week; the daily routine.',['Make a paper clock','Set the clock to 5 times a parent calls out','Days-of-the-week song','Draw your day: morning, afternoon, night'],'Reads o’clock and half past'],
+e:['Describing words and “and”','Adjectives for toys and materials; join two ideas with “and”.',['Describe 5 objects: soft, hard, shiny…','Join 4 sentence pairs with “and”','Write 2 sentences about your favourite toy','Guess-my-object game'],'Writes 1 sentence with an adjective and “and”'],
+k:['Khmer numerals ០–១០','Read and write numerals; count objects in Khmer.',['Trace ០ to ១០','Count 10 objects aloud in Khmer','Match numerals to dot cards','Hopscotch with Khmer numerals'],'Reads and writes ០–១០'],
+s:['Push and pull','Which toys move by pushing and which by pulling? Roll cars down ramps of different heights.',['Sort actions: push or pull','Ramp test: low, middle, high','Mark how far the car goes','Build a pull-along toy'],'Says that a higher ramp makes the car go further']}},
+
+{th:'Money & the Market',kh:'ប្រាក់ និងផ្សារ',tog:['Home market role play with real riel','Start a savings jar and a goal chart','Visit a local market: the older child budgets, the younger child counts'],
+o:{m:['Percentages, money and budgeting','Percentages as “out of 100”; 1%, 10%, 25% and 50% of amounts. Convert between riel and dollars (use today’s market rate). Plan a budget.',['Find 10%, 25% and 50% of 80,000 riel','A $20 item is 25% off. New price?','Convert 5 prices between riel and dollars','Plan a family picnic for 100,000 riel'],'5 questions plus a budget that adds up'],
+e:['Debate and persuasive speech; apostrophes','Apostrophes for possession and contraction. Plan a speech for “Children should get pocket money” and debate it.',['Fix 10 apostrophe errors','Write arguments for and against','Write a 2-minute speech','Hold a family debate'],'Speech uses 3 arguments; apostrophes 8/10'],
+k:['Market dialogue and money words','Words: រៀល ថ្លៃ ថោក ទិញ លក់ ប៉ុន្មាន. Write and role-play a dialogue at the market.',['Learn 10 money words','Write an 8-line market dialogue','Role-play it with a sibling','Read real price signs at a market'],'Performs the dialogue fluently'],
+s:['Needs and wants; a market survey','Economics for kids: needs and wants, supply and demand. Survey prices at a market and compare.',['Sort 15 items into needs and wants','Survey 6 prices at 2 stalls','Make a price-comparison table','Explain why mango prices change by season'],'Explains needs and wants with own examples']},
+y:{m:['Money: riel notes','Recognise riel notes (100, 500, 1,000, 2,000, 5,000). Pay for items in a pretend shop.',['Sort notes by value','Shop game: buy items up to 2,000 riel','Add two small prices with notes','Make price tags for toys'],'Names 4 notes; pays for 2 items'],
+e:['Labels, captions and signs','Write labels and captions for a pretend shop.',['Write 6 shop labels','Write a shop sign','Read the labels to a customer','Write: “I want to buy a …”'],'Writes 6 labels with correct sounds'],
+k:['Family and colour words; simple sentences','Read words and sentences: នេះជាទា។ ម៉ាក់ ប៉ា.',['Read 5 short sentences','Colour words with pictures','Copy 2 sentences','Read a page of an easy Khmer book with help'],'Reads 3 short sentences'],
+s:['Needs and wants','Pictures of things we need (food, water, home) and things we want (toys).',['Sort pictures into needs and wants','Draw 3 needs','Shop play: choose a need first','Talk: why do we save money?'],'Gives 3 needs and 3 wants']}},
+
+{th:'Showcase & Review',kh:'ការរំលឹក និងបង្ហាញស្នាដៃ',tog:['Family showcase day: each child presents 3 favourite pieces','Make certificates for each other','Plan the next 3 months together'],
+o:{m:['Problem solving and final review','Multi-step word problems using all topics. Use the progress page to choose 2 weak areas to revisit.',['10 mixed word problems','Revisit the 2 lowest-star topics','Make a maths game for your sister','Final test: 20 questions'],'Final test 16/20 or better'],
+e:['Portfolio and comprehension','Choose the best piece of writing; edit and publish it neatly. Reading comprehension practice.',['Choose and improve one piece','Publish it with illustrations','Comprehension: 2 texts, 10 questions','Read a chapter book and give a review'],'Final check: published piece plus comprehension 8/10'],
+k:['Read aloud, dictation and story writing','Read a full page aloud; dictation; write a half-page story in Khmer.',['Practise reading a page each day','Dictation of 15 words','Write a half-page story','Read the story at the showcase'],'Final check: dictation 12/15; story read aloud'],
+s:['Science fair','Choose a favourite experiment, repeat it carefully and present it on a poster.',['Choose a question and a fair test','Repeat it and record the results','Make a poster: aim, method, results, conclusion','Present for 3 minutes and answer questions'],'Presents clearly and explains the results']},
+y:{m:['Doubling, halving and review','Double and halve with objects; review all topics.',['Doubles to 10 + 10 with mirrors','Share 10 sweets equally between 2','Review games from each month','Final check: 12 questions'],'Final check 9/12 or better'],
+e:['Read a book aloud; write 3 sentences','Read a short book to the family. Write 3 sentences about a favourite day.',['Practise the book each day','Write 3 sentences with capitals and full stops','Draw a matching picture','Sight-word review: 20 words'],'Final check: reads the book; writes 3 sentences'],
+k:['Review: consonants, vowels and words','Play games with all 33 consonants and the vowels learned; read 10 words.',['Alphabet race','Read 10 picture words','Write your name in Khmer','Sing the alphabet song at the showcase'],'Final check: 33 consonants and 10 words read'],
+s:['Show and tell','Choose a favourite project and tell the family about it.',['Choose a project','Practise telling it','Make a simple poster','Present at the showcase'],'Speaks for 1 minute about the project']}}
+];
+
+const SUB=[['m','Maths','គណិតវិទ្យា'],['e','English','អង់គ្លេស'],['k','Khmer','ភាសាខ្មែរ'],['s','Science & topic','វិទ្យាសាស្ត្រ']];
+const TICK=['Taught','Practised','Checked'];
+const MS={o:[['Reads, writes and rounds numbers to 1,000,000','Knows times tables to 12 (under 5 s each)','Writes 3 linked paragraphs with topic sentences','Reads Khmer words with subscripts aloud','Plans a fair test changing one variable'],
+['Adds and subtracts fractions with the same denominator','Converts between fractions and decimals','Uses similes, metaphors and dialogue punctuation','Writes a Khmer paragraph with correct ។ and ៗ','Explains the water cycle and digestion with diagrams'],
+['Measures and classifies angles','Draws and reads bar and line graphs','Finds 10%, 25% and 50% of amounts','Writes a polite letter in Khmer','Presents a science project for 3 minutes']],
+y:[['Counts and writes numbers to 20','Knows number bonds to 10','Says 20+ English sounds and blends 3-letter words','Recognises the first 20 Khmer consonants','Names the 5 senses'],
+['Understands tens and ones to 50','Adds and subtracts within 20','Reads words with sh, ch, th, ee','Knows all 33 Khmer consonants','Names 2D and 3D shapes'],
+['Tells the time to o’clock and half past','Recognises riel notes and adds small amounts','Writes 3 sentences with capitals and full stops','Reads 10 Khmer words with vowels','Retells a story with a beginning, middle and end']]};
+const DAY=[['8:00–8:15','Morning circle together: date in English and Khmer, weather, today’s plan',''],
+['8:15–9:00','Maths (45 min): Mon teach, Tue–Thu exercises, Fri check','Maths (25 min), then 20 min building or puzzles while you work with the older child'],
+['9:00–9:15','Movement break together: dance, skipping, stretching',''],
+['9:15–10:00','English (45 min): 15 min reading, 30 min writing','English phonics (25 min), then listen to an audiobook and draw'],
+['10:00–10:20','Snack and outdoor play',''],
+['10:20–11:00','Khmer (40 min)','Khmer letters (25 min), then free play'],
+['11:00–11:30','Independent reading (log the minutes)','Read-aloud with a parent (log the minutes)'],
+['11:30–13:30','Lunch, family time and rest',''],
+['13:30–14:15','Science and topic together: same theme, different tasks',''],
+['14:15–15:00','Creative block: Mon art · Tue music and Khmer songs · Wed PE · Thu life skills or cooking · Fri together project and showcase','']];
+const RHYTHM=[['Monday','Teach the new lesson for each subject (tick “Taught”)'],['Tuesday','Exercises 1–2'],['Wednesday','Exercises 3–4; real-life use (shop, cook, measure)'],['Thursday','Practise weak spots, games, extension (tick “Practised”)'],['Friday','Friday checks, stars, notes, together project (tick “Checked”)']];
+
+const K='hl-planner-v1',m=document.getElementById('main'),st=document.getElementById('status');
+const def=()=>({names:{o:'Son',y:'Daughter'},start:'',t:{},m:{},r:{},wn:{}});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S=def(),ui={kid:'o',wk:1},db=null,ref=null,saving=false,again=false,timer=0;
+const load=d=>{d=d&&typeof d==='object'?d:{};const b=def(),o=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
+S={names:{o:String(o(d.names).o??b.names.o).slice(0,40),y:String(o(d.names).y??b.names.y).slice(0,40)},start:/^\d{4}-\d\d-\d\d$/.test(d.start)?d.start:'',t:{},m:o(d.m),r:o(d.r),wn:o(d.wn)};
+// shape-check each lesson record: it comes from storage, a shared db or an imported file
+for(const[k,x]of Object.entries(o(d.t))){const v=o(x);S.t[k]={d:[0,1,2].map(i=>Array.isArray(v.d)&&v.d[i]?1:0),s:Math.min(3,Math.max(0,Math.round(+v.s)||0)),n:String(v.n??'')}}};
+try{load(JSON.parse(localStorage.getItem(K))||{})}catch(e){}
+
+const parse=s=>{const a=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return a?new Date(+a[1],a[2]-1,+a[3]):null};
+const weekOf=(start,today)=>{if(!start)return 0;const d=Math.round((new Date(today.getFullYear(),today.getMonth(),today.getDate())-start)/864e5);const w=Math.floor(d/7)+1;return d>=0&&w<=12?w:0};
+const cur=()=>weekOf(parse(S.start),new Date());
+const fmt=d=>d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
+const rec=(k,n,s)=>S.t[k+n+s]||{d:[0,0,0],s:0,n:''};
+const ticks=(k,n,s)=>rec(k,n,s).d.filter(Boolean).length;
+const wpct=(k,n)=>Math.round(SUB.reduce((a,[s])=>a+ticks(k,n,s),0)/12*100);
+
+function card(k,n,s,name,kh,[t,l,x,c]){const r=rec(k,n,s),id=k+'|'+n+'|'+s;
+return `<article class="card s-${s}"><span class="tag">${name} · <span lang="km">${kh}</span></span><h3>${t}</h3>
+<p><b>Teach (Mon):</b> ${l}</p><p><b>Practise (Tue–Thu):</b></p><ol>${x.map(e=>`<li>${e}</li>`).join('')}</ol>
+<p class="chk"><b>Friday check:</b> ${c}</p>
+<div class="trk">${TICK.map((tk,i)=>`<button class="tk${r.d[i]?' on':''}" data-tick="${id}|${i}" aria-pressed="${!!r.d[i]}">${tk}</button>`).join('')}
+<span class="stars" role="group" aria-label="Mastery stars">${[1,2,3].map(v=>`<button class="st${r.s>=v?' on':''}" data-star="${id}|${v}" aria-label="${v} of 3 stars">★</button>`).join('')}</span></div>
+<textarea rows="2" data-note="${id}" aria-label="${name} notes" placeholder="Notes: what was hard, what to repeat">${esc(r.n)}</textarea></article>`}
+
+function vWeek(){const n=ui.wk,w=W[n-1],k=ui.kid,c=cur(),st0=parse(S.start);
+const dates=st0?(()=>{const a=new Date(st0);a.setDate(a.getDate()+7*(n-1));const b=new Date(a);b.setDate(b.getDate()+4);return fmt(a)+' – '+fmt(b)})():'Set a start date in Setup & guide to see dates and “This week”.';
+return `<div class="strip scroll" role="group" aria-label="Weeks">${W.map((x,i)=>`<button class="wk${i+1==n?' on':''}${i+1==c?' now':''}" data-wk="${i+1}" aria-label="Week ${i+1}: ${x.th}"><small>${i%4==0?'Month '+(i/4+1):''}</small><b>${i+1}</b><span>${x.th}</span><i style="--p:${wpct(k,i+1)}%"></i></button>`).join('')}</div>
+<div class="wh"><h2>Week ${n}: ${w.th}</h2><p class="kh" lang="km">${w.kh}</p><p class="muted">Lessons for ${esc(S.names[k])} · ${dates}</p></div>
+<div class="cards">${SUB.map(([s,nm,kh])=>card(k,n,s,nm,kh,w[k][s])).join('')}</div>
+<div class="tog"><article class="card"><span class="tag">Together: both children</span><h3>Afternoon projects</h3><ul>${w.tog.map(t=>`<li>${t}</li>`).join('')}</ul></article>
+<article class="card"><span class="tag">This week’s log</span><h3>Reading and reflection</h3>
+<div class="set">${['o','y'].map(c=>`<label>${esc(S.names[c])}: reading minutes<input type="number" min="0" inputmode="numeric" data-read="${c}${n}" value="${esc(S.r[c+n]??'')}"></label>`).join('')}</div>
+<label class="muted" for="wn">Parent reflection: what worked, what to change next week</label><textarea id="wn" rows="3" data-wn="${n}">${esc(S.wn[n])}</textarea></article></div>`}
+
+function vTime(){return `<section class="panel"><h2>Daily timetable</h2><p class="muted">One parent can teach both children: while you teach one, the other works alone on the activity beside it.</p>
+<table class="stack"><thead><tr><th>Time</th><th>${esc(S.names.o)} (10)</th><th>${esc(S.names.y)} (6)</th></tr></thead><tbody>
+${DAY.map(([t,a,b])=>`<tr><td class="t">${t}</td>${b?`<td>${a}</td><td>${b}</td>`:`<td colspan="2">${a}</td>`}</tr>`).join('')}</tbody></table>
+</section><section class="panel"><h2>Weekly rhythm</h2><table class="stack"><thead><tr><th>Day</th><th>What happens</th></tr></thead><tbody>${RHYTHM.map(([d,t])=>`<tr><td class="t">${d}</td><td>${t}</td></tr>`).join('')}</tbody></table>
+</section><section class="panel"><h2>12 weeks at a glance</h2><div class="scroll"><table><thead><tr><th>Week</th><th>Theme</th>${SUB.map(s=>`<th>${s[1]} (10)</th>`).join('')}${SUB.map(s=>`<th>${s[1]} (6)</th>`).join('')}</tr></thead><tbody>
+${W.map((w,i)=>`<tr><td class="t">${i+1}</td><td>${w.th}</td>${SUB.map(([s])=>`<td>${w.o[s][0]}</td>`).join('')}${SUB.map(([s])=>`<td>${w.y[s][0]}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>`}
+
+function vProg(){return `<div class="grid2">${['o','y'].map(k=>{const all=W.reduce((a,_,i)=>a+SUB.reduce((b,[s])=>b+ticks(k,i+1,s),0),0);
+const read=W.reduce((a,_,i)=>a+(+S.r[k+(i+1)]||0),0);
+return `<section class="panel"><h2>${esc(S.names[k])} <span class="muted">age ${k=='o'?10:6}</span></h2>
+<p><span class="big">${Math.round(all/144*100)}%</span> of the plan done · ${read.toLocaleString()} reading minutes</p>
+${SUB.map(([s,nm])=>{let t=0,sum=0,cnt=0;W.forEach((_,i)=>{t+=ticks(k,i+1,s);const r=rec(k,i+1,s).s;if(r){sum+=r;cnt++}});
+return `<div class="bar s-${s}"><span>${nm}</span><div><i style="width:${t/36*100}%"></i></div><span>${cnt?(sum/cnt).toFixed(1)+' ★':'–'}</span></div>`}).join('')}
+<h3 style="margin-top:20px">Week by week</h3><p class="muted">Ticks done out of 3. Select a cell to open that week.</p>
+<div class="scroll"><table class="heat"><thead><tr><th>Wk</th>${SUB.map(s=>`<th>${s[1].split(' ')[0]}</th>`).join('')}</tr></thead><tbody>
+${W.map((_,i)=>`<tr><th>${i+1}</th>${SUB.map(([s])=>{const v=ticks(k,i+1,s);return `<td class="s-${s}"><button style="--v:${v}" data-go="${k}|${i+1}" aria-label="Week ${i+1} ${s}: ${v} of 3">${v}${rec(k,i+1,s).s?' · '+rec(k,i+1,s).s+'★':''}</button></td>`}).join('')}</tr>`).join('')}</tbody></table></div>
+<h3 style="margin-top:20px">Monthly milestones</h3>${MS[k].map((list,mi)=>`<div class="ms"><p><b>Month ${mi+1}</b> (weeks ${mi*4+1}–${mi*4+4})</p>${list.map((t,j)=>`<label><input type="checkbox" data-ms="${k}${mi}${j}"${S.m[k+mi+j]?' checked':''}> ${t}</label>`).join('')}</div>`).join('')}</section>`}).join('')}</div>`}
+
+function vGuide(){return `<section class="panel"><h2>Setup</h2><div class="set">
+<label>Older child’s name<input data-name="o" value="${esc(S.names.o)}"></label>
+<label>Younger child’s name<input data-name="y" value="${esc(S.names.y)}"></label>
+<label>Week 1 starts on (a Monday)<input type="date" id="start" value="${esc(S.start)}"></label></div>
+<h2 style="margin-top:24px">Backup</h2><p class="muted">Progress is saved in this browser. Export a backup file now and then, or to move progress to another device, then import it there.</p>
+<div class="kids"><button class="btn" data-exp="1">Export progress</button><label class="btn">Import progress<input type="file" id="imp" accept=".json,application/json" style="position:absolute;opacity:0;width:1px"></label></div>
+</section><div class="grid2" style="margin-top:18px"><section class="panel"><h2>How to use the tracker</h2><ol>
+<li><b>Taught</b>: you delivered Monday’s lesson.</li><li><b>Practised</b>: the child did the Tuesday–Thursday exercises.</li><li><b>Checked</b>: the Friday check is done.</li>
+<li><b>Stars</b>: ★ needs more practice · ★★ nearly there · ★★★ secure. Under 2 stars: repeat 2 exercises on the next Thursday.</li>
+<li>Record reading minutes and a short reflection each Friday. Weeks 4, 8 and 12 are review weeks: tick the monthly milestones on the Progress page.</li></ol>
+<p class="muted">Progress saves automatically; the line under the greeting says where.</p></section>
+<section class="panel"><h2>Why it is balanced</h2><ul>
+<li>Every day covers maths, English, Khmer and science, plus movement and a creative block.</li>
+<li>Session lengths fit each age: 40–45 minutes for 10-year-olds, 25 minutes plus play for 6-year-olds.</li>
+<li>One shared weekly theme (like the units in IB PYP and Cambridge Primary) lets both children work on the same project together.</li>
+<li>English follows international-school strands: phonics, reading, genre writing, grammar and speaking. Khmer builds literacy alongside it.</li></ul>
+<h2>Materials</h2><p>Exercise books, pencils, a ruler and protractor, coloured paper, playdough, beans or blocks for counting, a Khmer alphabet chart, an English phonics card set, a library of easy readers in both languages, a kitchen scale, clear cups, bottles and a torch.</p>
+<p class="muted">The levels follow typical Year 5/Grade 4 and Year 1/Grade 1 expectations. If either child is ahead or behind, move to the next week early or repeat a week. Check with their school’s own scheme of work.</p></section></div>`}
+
+
+const IC={cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',check:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',book:'<path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5zM4 19.5A1.5 1.5 0 0 0 5.5 21H20"/>',chart:'<path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/>',flame:'<path d="M12 3c.5 3.5 5 5.5 5 10.5a5 5 0 0 1-10 0c0-2.5 1.5-4 2.5-6 1 1.5 1.5 2.5 2.5 3.5.8-2.3.5-5-.0-8z"/>'};
+const ic=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
+const CRE=['Art','Music and Khmer songs','PE and sport','Life skills or cooking','Together project and showcase'];
+const SLOT=[[1,'m'],[3,'e'],[5,'k'],[8,'s']];
+const span=t=>t.split('–').map(x=>{const[h,mm]=x.split(':');return h*60+ +mm});
+const allPct=k=>Math.round(W.reduce((a,_,i)=>a+wpct(k,i+1),0)/12);
+function vHome(){const k=ui.kid,c=cur(),n=c||ui.wk,w=W[n-1],now=new Date(),dw=now.getDay(),mn=now.getHours()*60+now.getMinutes(),school=dw>0&&dw<6&&(!S.start||!!c);
+let done=0,part=0;W.forEach((_,i)=>SUB.forEach(([s])=>{const t=ticks(k,i+1,s);if(t===3)done++;else if(t)part++}));
+const all=allPct(k),wk=SUB.filter(([s])=>ticks(k,n,s)===3).length,read=+S.r[k+n]||0;
+let streak=0;while(streak<12&&SUB.every(([s])=>rec(k,streak+1,s).d[2]))streak++;
+const live=t=>{const[a,b]=span(t);return school&&mn>=a&&mn<b};
+const rows=SLOT.map(([i,s])=>({t:DAY[i][0],s,title:SUB.find(x=>x[0]==s)[1],sub:w[k][s][0]+(dw==5?' · Friday check':'')}));
+rows.push({t:DAY[9][0],s:'',title:school?CRE[dw-1]:'Creative block',sub:'Together: '+w.tog[0]});
+const C=314.16,seg=(f,off,col)=>f>0?`<circle cx="60" cy="60" r="50" fill="none" style="stroke:${col}" stroke-width="12" stroke-dasharray="${(f*C).toFixed(1)} ${C}" stroke-dashoffset="${(-off*C).toFixed(1)}" transform="rotate(-90 60 60)"/>`:'';
+const tile=(col,label,val,sub,i)=>`<div class="panel stat" style="--c:${col}"><div><p>${label}</p><b>${val}</b><p>${sub}</p></div><span class="chip">${ic(i)}</span></div>`;
+return `<div class="dash">
+<div class="stats c12">${tile('var(--pri)','Current week',`${n}<small> / 12</small>`,w.th,'cal')}${tile('var(--s)','Lessons done this week',`${wk}<small> / 4</small>`,'All three ticks done','check')}${tile('var(--e)','Reading this week',`${read}<small> min</small>`,'Log it on This week','book')}${tile('var(--m)','Plan complete',`${all}%`,`${done} of 48 lessons finished`,'chart')}</div>
+<section class="panel c7"><div class="ph"><h2>Today’s schedule</h2><a href="#timetable">Full timetable</a></div>
+<ul class="sched">${rows.map(r=>{const[a,b]=r.t.split('–');return `<li class="${r.s?'s-'+r.s:''}"><button data-go="${k}|${n}"><span class="tm">${a}<small>${b}</small></span><span class="dot"></span><span class="ti"><b>${r.title}</b><small>${r.sub}</small></span>${live(r.t)?'<span class="pill">Now</span>':''}</button></li>`}).join('')}</ul></section>
+<section class="panel c5"><div class="ph"><h2>Learning progress</h2><span class="pill">All 12 weeks</span></div>
+<div class="ring"><svg viewBox="0 0 120 120" role="img" aria-label="${all}% of the plan ticked"><circle cx="60" cy="60" r="50" fill="none" style="stroke:var(--soft)" stroke-width="12"/>${seg(part/48,done/48,'#f59e0b')}${seg(done/48,0,'#6c5ce7')}<text x="60" y="57" text-anchor="middle" dominant-baseline="central" style="font-size:24px;font-weight:700;fill:var(--ink)">${all}%</text><text x="60" y="79" text-anchor="middle" style="font-size:9px;fill:var(--mut)">overall</text></svg>
+<ul class="leg"><li style="--c:#6c5ce7"><i></i>Completed<b>${done}</b></li><li style="--c:#f59e0b"><i></i>In progress<b>${part}</b></li><li style="--c:var(--soft)"><i></i>Not started<b>${48-done-part}</b></li></ul></div>
+<p class="muted">A lesson is completed when Taught, Practised and Checked are all ticked.</p></section>
+<section class="panel c4"><div class="ph"><h2>Milestones</h2><a href="#progress">View all</a></div>
+${MS[k].map((l,mi)=>{const d=l.filter((_,j)=>S.m[k+mi+j]).length;return `<div class="goal"><div class="gh"><span>Month ${mi+1}</span><span>${d} / 5</span></div><div class="track"><i style="width:${d*20}%"></i></div><small>Review in week ${mi*4+4}</small></div>`}).join('')}</section>
+<section class="panel streak c3"><p><b>Weeks on track</b></p><span class="flame">${ic('flame')}</span><span class="big">${streak}</span><p>${streak?'weeks in a row with every Friday check done':'Finish all four Friday checks in week 1 to start a streak'}</p></section>
+<section class="panel c5"><div class="ph"><h2>Weekly progress</h2><span class="pill">% ticked</span></div><div class="fig"><svg id="perf" role="img" aria-label="Weekly progress, weeks 1 to 12"></svg></div></section>
+</div>`}
+function drawPerf(){const s=document.getElementById('perf');if(!s)return;const Wd=s.clientWidth,H=s.clientHeight;if(!Wd||!H)return;
+const v=W.map((_,i)=>wpct(ui.kid,i+1)),c=cur(),sm=Wd<420,L=32,R=14,T=16,B=24,x=i=>L+i*(Wd-L-R)/11,y=p=>T+(100-p)*(H-T-B)/100;
+const pts=v.map((p,i)=>x(i).toFixed(1)+','+y(p).toFixed(1)).join(' ');
+s.innerHTML=`<defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6c5ce7" stop-opacity=".3"/><stop offset="1" stop-color="#6c5ce7" stop-opacity="0"/></linearGradient></defs>
+${[0,50,100].map(p=>`<line x1="${L}" x2="${Wd-R}" y1="${y(p)}" y2="${y(p)}" style="stroke:var(--line)"/><text x="${L-8}" y="${y(p)}" text-anchor="end" dominant-baseline="central" style="font-size:11px;fill:var(--mut)">${p}</text>`).join('')}
+${v.map((_,i)=>sm&&i%2?'':`<text x="${x(i)}" y="${H-6}" text-anchor="middle" style="font-size:11px;fill:var(--mut)">W${i+1}</text>`).join('')}
+<polygon points="${x(0)},${y(0)} ${pts} ${x(11)},${y(0)}" fill="url(#pg)"/><polyline points="${pts}" fill="none" stroke="#6c5ce7" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+${v.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p)}" r="${i+1==c?5.5:3.5}" style="fill:${i+1==c?'#6c5ce7':'var(--panel)'}" stroke="#6c5ce7" stroke-width="2"/>`).join('')}
+${c?`<text x="${x(c-1)}" y="${Math.max(11,y(v[c-1])-12)}" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#6c5ce7">${v[c-1]}%</text>`:''}`}
+function top(){const k=ui.kid,h=new Date().getHours(),c=cur();
+document.getElementById('hello').textContent=(h<12?'Good morning':h<18?'Good afternoon':'Good evening')+' · '+new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
+document.getElementById('who').textContent=S.names[k]+'’s learning';
+document.getElementById('kids').innerHTML=document.getElementById('kids2').innerHTML=['o','y'].map(x=>`<button class="kid${x==k?' on':''}" data-kid="${x}" aria-pressed="${x==k}"><span class="av">${esc([...S.names[x].trim()][0]||'?')}</span><span>${esc(S.names[x])}<small>Age ${x=='o'?10:6} · ${allPct(x)}% done</small></span></button>`).join('');
+document.getElementById('sidecard').innerHTML=c?`<b>Week ${c} of 12</b>${W[c-1].th}<div class="track"><i style="width:${c/12*100}%"></i></div>`:'<b>No start date yet</b>Set one in Setup to follow the weeks.'}
+const ro=new ResizeObserver(drawPerf);
+Object.assign(IC,{bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',note:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',calc:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/>',pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',flag:'<path d="M5 21V4h11l-2 4 2 4H5"/>',cap:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>',star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',tick:'<path d="m6 12 4 4 8-8"/>',play:'<path d="M9 7v10l8-5z" style="fill:#fff"/>',spark:'<path d="M12 3v5M12 16v5M3 12h5M16 12h5M6 6l3 3M15 15l3 3M6 18l3-3M15 9l3-3"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>'});
+const mq=matchMedia('(max-width:900px)');
+const streakOf=k=>{let n=0;while(n<12&&SUB.every(([s])=>rec(k,n+1,s).d[2]))n++;return n};
+const tickTot=k=>W.reduce((a,_,i)=>a+SUB.reduce((b,[s])=>b+ticks(k,i+1,s),0),0);
+const readTot=k=>W.reduce((a,_,i)=>a+(+S.r[k+(i+1)]||0),0);
+// 10 stars per tick, 5 per mastery star
+const starsOf=k=>tickTot(k)*10+W.reduce((a,_,i)=>a+SUB.reduce((b,[s])=>b+rec(k,i+1,s).s,0),0)*5;
+const subDone=(k,s,min)=>W.filter((_,i)=>ticks(k,i+1,s)===3).length>=min;
+const BADGES=[['Quick Starter','First tick done','bolt','#f2b33d',k=>tickTot(k)>0],
+['Focused Finisher','A whole week finished','target','#5fb865',k=>W.some((_,i)=>wpct(k,i+1)===100)],
+['Note-Taker','Notes on 5 lessons','note','#4f7cff',k=>Object.entries(S.t).filter(([key,r])=>key[0]===k&&r.n.trim()).length>=5],
+['Bookworm','300 reading minutes','book','#e57aa8',k=>readTot(k)>=300],
+['Maths Whiz','4 maths lessons done','calc','#4f7cff',k=>subDone(k,'m',4)],
+['English Explorer','4 English lessons done','spark','#f59e0b',k=>subDone(k,'e',4)],
+['Khmer Writer','4 Khmer lessons done','pen','#ec4899',k=>subDone(k,'k',4)],
+['Young Scientist','4 science lessons done','target','#22b35e',k=>subDone(k,'s',4)],
+['On a Roll','2 weeks on track in a row','flame','#ef6c3a',k=>streakOf(k)>=2],
+['Milestone Master','All 5 milestones in a month','flag','#8a6cf0',k=>[0,1,2].some(mi=>[0,1,2,3,4].every(j=>S.m[k+mi+j]))],
+['Graduate','All 12 weeks finished','cap','#2a9d8f',k=>allPct(k)===100]];
+const bdg=(b,k)=>{const on=b[4](k);return `<div class="bdg${on?'':' off'}" style="--b:${b[3]}"><span>${ic(b[2])}</span>${b[0]}<small>${on?'Earned':b[1]}</small></div>`};
+const STEP=['Teach','Practise','Friday check'];
+function vToday(){const k=ui.kid,c=cur(),n=c||ui.wk,w=W[n-1],dw=new Date().getDay(),st=dw===1?0:dw>=2&&dw<=4?1:2,h=new Date().getHours();
+const it=SUB.map(([s,nm])=>({s,nm,t:w[k][s][0],on:!!rec(k,n,s).d[st]})),d=it.filter(x=>x.on).length,nx=it.findIndex(x=>!x.on);
+const earned=BADGES.filter(b=>b[4](k)),show=[...earned,...BADGES.filter(b=>!b[4](k))].slice(0,3);
+return `<section class="hi"><h1>${h<12?'Good morning':h<18?'Good afternoon':'Good evening'}, ${esc(S.names[k])}!</h1>
+<p>${d===4?'All 4 steps done today. Amazing work!':d?`You’ve completed ${d} of 4 steps today. Great job!`:'4 steps to do today. Let’s start!'}</p>
+<div class="prog"><div class="track"><i style="width:${d*25}%"></i></div>${d*25}% done</div></section>
+<div class="sec">${ic('spark')}<h2>Today’s plan</h2><a href="#week">Week ${n}</a></div>
+<ul class="plan">${it.map((x,i)=>`<li class="item s-${x.s}${i===nx?' next':''}"><button class="ck${x.on?' on':''}" data-tick="${k}|${n}|${x.s}|${st}" aria-pressed="${x.on}" aria-label="${STEP[st]} ${x.nm}: ${x.on?'done':'not done'}">${x.on?ic('tick'):i===nx?ic('play'):''}</button>
+<button class="it" data-go="${k}|${n}"><b>${x.t}</b><small>${x.nm} · ${x.on?'Completed':STEP[st]}</small></button><span class="starchip${x.on?' on':''}">${ic('star')}+10 stars</span></li>`).join('')}</ul>
+<div class="sec">${ic('star')}<h2>Reward badges</h2><a href="#badges">${earned.length} of ${BADGES.length}</a></div>
+<div class="badges b3">${show.map(b=>bdg(b,k)).join('')}</div>
+<p class="total">${ic('star')}${starsOf(k).toLocaleString()} stars earned total</p>`}
+function vBadges(){const k=ui.kid,e=BADGES.filter(b=>b[4](k)).length;
+return `<section class="panel"><div class="ph"><h2>${esc(S.names[k])}’s badges</h2><span class="pill">${e} of ${BADGES.length} earned</span></div>
+<p class="muted">Stars: 10 for every tick (Taught, Practised, Checked) and 5 for every mastery star.</p>
+<p class="total">${ic('star')}${starsOf(k).toLocaleString()} stars earned total</p></section>
+<section class="panel"><div class="badges">${BADGES.map(b=>bdg(b,k)).join('')}</div></section>`}
+function vProfile(){return `<section class="panel"><h2>Children</h2><p class="muted">Tap a child to switch.</p><div class="kids" style="margin-top:12px">${['o','y'].map(x=>`<button class="kid${x==ui.kid?' on':''}" data-kid="${x}" aria-pressed="${x==ui.kid}"><span class="av">${esc([...S.names[x].trim()][0]||'?')}</span><span>${esc(S.names[x])}<small>${allPct(x)}% done · ${starsOf(x).toLocaleString()} stars</small></span></button>`).join('')}</div></section>
+<section class="panel"><ul class="menu"><li><a href="#progress">${ic('chart')}Progress and milestones</a></li><li><a href="#timetable">${ic('clock')}Daily timetable</a></li><li><a href="#guide">${ic('gear')}Setup, names and backup</a></li></ul><p class="muted" id="status2">${esc(st.textContent)}</p></section>`}
+
+const V={home:()=>mq.matches?vToday():vHome(),week:vWeek,timetable:vTime,progress:vProg,guide:vGuide,badges:vBadges,profile:vProfile};
+function render(){const r=V[location.hash.slice(1)]?location.hash.slice(1):'home';
+document.querySelectorAll('nav a').forEach(a=>{const on=a.getAttribute('href')=='#'+r;a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+top();m.innerHTML=V[r]();ro.disconnect();const pf=document.getElementById('perf');if(pf)ro.observe(pf)}
+
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}clearTimeout(timer);timer=setTimeout(flush,700)}
+async function flush(){timer=0;if(!ref)return;if(saving){again=true;return}saving=true;
+try{await ref.set(JSON.parse(JSON.stringify(S)));st.textContent='All changes saved'}catch(e){st.textContent=e&&e.code==='invalid_argument'?'Read-only: you can view but not change progress':'Could not save just now; your changes are kept on this device'}
+saving=false;if(again){again=false;flush()}}
+
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.wk)ui.wk=+d.wk;else if(d.kid)ui.kid=d.kid;
+else if(d.tick){const[k,n,s,i]=d.tick.split('|'),key=k+n+s,r=structuredClone(rec(k,n,s));r.d[i]=r.d[i]?0:1;S.t[key]=r;save()}
+else if(d.star){const[k,n,s,v]=d.star.split('|'),key=k+n+s,r=structuredClone(rec(k,n,s));r.s=r.s==+v?0:+v;S.t[key]=r;save()}
+else if(d.exp){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='home-learning-progress-'+new Date().toLocaleDateString('en-CA')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);return}
+else if(d.go){const[k,n]=d.go.split('|');ui.kid=k;ui.wk=+n;location.hash='week';return}
+else return;render()});
+m.addEventListener('input',e=>{const t=e.target,d=t.dataset;
+if(d.note){const[k,n,s]=d.note.split('|'),r=structuredClone(rec(k,n,s));r.n=t.value;S.t[k+n+s]=r}
+else if(d.read)S.r[d.read]=t.value===''?'':Math.max(0,+t.value||0);
+else if(d.wn)S.wn[d.wn]=t.value;
+else if(d.name)S.names[d.name]=t.value.slice(0,40);
+else if(t.id==='start')S.start=t.value;
+else if(d.ms){S.m[d.ms]=t.checked}
+else return;save()});
+m.addEventListener('change',async e=>{const t=e.target;if(t.dataset.name)top();if(t.id==='start'){const c=cur();if(c)ui.wk=c;top()}
+else if(t.id==='imp'&&t.files[0]){try{const d=JSON.parse(await t.files[0].text());if(!d||typeof d!=='object'||!d.t)throw 0;load(d);save();render();st.textContent='Progress imported'}catch(_){st.textContent='That file is not a planner backup; nothing was changed'}t.value=''}});
+addEventListener('hashchange',render);mq.addEventListener('change',render);
+
+console.assert(W.length===12&&W.every(w=>['o','y'].every(k=>SUB.every(([s])=>w[k][s].length===4&&w[k][s][2].length>=4))),'curriculum data shape');
+console.assert(weekOf(new Date(2026,0,5),new Date(2026,0,11))===1&&weekOf(new Date(2026,0,5),new Date(2026,0,12))===2&&weekOf(new Date(2026,0,5),new Date(2026,0,4))===0,'week maths');
+
+ui.wk=cur()||1;render();
+// offline + installable; refused (and ignored) where service workers aren't allowed
+if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
+st.textContent='Saved on this device only';
+(async()=>{let to;try{db=await window.claude?.use?.('db')}catch(e){db=null}if(!db)return;
+ref=db.doc('plan/progress');st.textContent='Loading shared progress…';
+to=setTimeout(()=>{st.textContent='Shared progress can’t be reached yet; showing this device’s copy'},10000);
+ref.onSnapshot(snap=>{if(!snap.metadata.fromCache)clearTimeout(to);
+if(snap.metadata.hasPendingWrites||saving||timer)return;
+if(snap.exists){load(snap.data());const a=document.activeElement;if(!(a&&/TEXTAREA|INPUT/.test(a.tagName)))render()}
+st.textContent='Progress is shared and saved'},err=>{clearTimeout(to);st.textContent='Saving to this device only'})})();
+}
+</script>
+</body>
+</html>
