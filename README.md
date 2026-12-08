@@ -62,7 +62,7 @@ Setup & guide → **Export lessons** downloads the current lessons as a `.json` 
 
 ## Edit the curriculum
 
-All lessons are in the `W` array near the top of the `<script>` in `index.html`. Each week has:
+The built-in lessons are in the `W0` array near the top of the `<script>` in `index.html`. Each week has:
 
 - `th` (theme), `kh` (Khmer theme) and `tog` (together projects)
 - `o` (older child) and `y` (younger child), each with `m`, `e`, `k` and `s` lessons
