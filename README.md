@@ -47,14 +47,18 @@ Progress is saved in each browser (localStorage), so a phone and a laptop each k
 cd home-learning
 # git is already set up with a first commit.
 # Create an EMPTY repo on github.com (no README), then:
-git remote add origin https://github.com/<you>/home-learning.git
+git remote add origin https://github.com/<you>/family-planner.git
 git push -u origin main
 ```
-Then on GitHub go to Settings → Pages → Source: *Deploy from a branch*, choose `main` and `/ (root)`. The site goes live at `https://<you>.github.io/home-learning/`.
+Then on GitHub go to Settings → Pages → Source: *Deploy from a branch*, choose `main` and `/ (root)`. The site goes live at `https://<you>.github.io/family-planner/`.
 
 **Cloudflare Pages (recommended: free, fast in Southeast Asia, redeploys on every push):** push to GitHub as above, then go to dash.cloudflare.com → Workers & Pages → Create → Pages → Connect to Git. Pick the repo. Framework: *None*, build command: empty, output directory: `/`.
 
 **Vercel:** import the GitHub repo. Framework: *None*. There is no build command, and the output directory is `/`.
+
+## Import your own lessons (no code editing)
+
+Setup & guide → **Export lessons** downloads the current lessons as a `.json` file. Edit the text in that file, then use **Import lessons**. The file must keep 12 weeks and the same fields (the shape below). Imported lessons are saved in that browser only; **Use built-in lessons** switches back. Ticks and stars stay with each week and subject, so they carry over to the new lessons.
 
 ## Edit the curriculum
 

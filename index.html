@@ -152,7 +152,7 @@ nav a.on{background:none;color:var(--pri)}
 <script>
 {
 // Lesson = [title, teach (Monday), practise exercises (Tue–Thu), Friday check]
-const W=[
+const W0=[
 {th:'All About Me & My Family',kh:'ខ្លួនខ្ញុំ និងគ្រួសារ',tog:['Family tree poster with names in English and Khmer','PE: home obstacle course (time it, try to beat it Friday)','Music: learn a Khmer children’s song from a grandparent'],
 o:{m:['Place value to 1,000,000','Build 6-digit numbers on a place-value chart (HTh, TTh, Th, H, T, O). Read and write them in words, then round to the nearest 10, 100 and 1,000.',['Write in words: 405,218 and 90,007','Partition 736,452 into its place values','Order smallest to largest: 54,302 · 54,032 · 45,320 · 53,999','Round 286,749 to the nearest 1,000 and 10,000','Make the largest and smallest 6-digit numbers from 7, 0, 3, 9, 1, 5'],'5 quick questions on reading, writing, ordering and rounding (aim for 4/5)'],
 e:['Personal narrative: “A day I remember”','Read a short memoir extract and spot first person, past tense and feelings. Plan with a 5-box story map; write in paragraphs that each start with a topic sentence.',['List 10 strong past-tense verbs (raced, whispered…)','Write a topic sentence for 3 different memories','Draft 3 paragraphs: before, the event, how I felt','Spelling: though, through, rough, cough, enough, bought'],'Read the narrative aloud; spell the 6 -ough words'],
@@ -273,6 +273,7 @@ e:['Read a book aloud; write 3 sentences','Read a short book to the family. Writ
 k:['Review: consonants, vowels and words','Play games with all 33 consonants and the vowels learned; read 10 words.',['Alphabet race','Read 10 picture words','Write your name in Khmer','Sing the alphabet song at the showcase'],'Final check: 33 consonants and 10 words read'],
 s:['Show and tell','Choose a favourite project and tell the family about it.',['Choose a project','Practise telling it','Make a simple poster','Present at the showcase'],'Speaks for 1 minute about the project']}}
 ];
+let W=W0;
 
 const SUB=[['m','Maths','គណិតវិទ្យា'],['e','English','អង់គ្លេស'],['k','Khmer','ភាសាខ្មែរ'],['s','Science & topic','វិទ្យាសាស្ត្រ']];
 const TICK=['Taught','Practised','Checked'];
@@ -303,6 +304,13 @@ S={names:{o:String(o(d.names).o??b.names.o).slice(0,40),y:String(o(d.names).y??b
 // shape-check each lesson record: it comes from storage, a shared db or an imported file
 for(const[k,x]of Object.entries(o(d.t))){const v=o(x);S.t[k]={d:[0,1,2].map(i=>Array.isArray(v.d)&&v.d[i]?1:0),s:Math.min(3,Math.max(0,Math.round(+v.s)||0)),n:String(v.n??'')}}};
 try{load(JSON.parse(localStorage.getItem(K))||{})}catch(e){}
+// Lessons from a file: 12 weeks shaped like W0. Every string is escaped because lessons are rendered as HTML. Returns null if the shape is wrong.
+const LK='hl-lessons-v1';
+const lessons=d=>{const s=v=>{if(typeof v!=='string')throw 0;return esc(v)},a=v=>{if(!Array.isArray(v)||!v.length)throw 0;return v.map(s)};
+try{if(!Array.isArray(d)||d.length!==12)throw 0;return d.map(w=>{const o={th:s(w.th),kh:s(w.kh??''),tog:a(w.tog)};
+for(const k of['o','y'])o[k]=Object.fromEntries(SUB.map(([x])=>{const l=w[k]?.[x];if(!Array.isArray(l)||l.length!==4)throw 0;return[x,[s(l[0]),s(l[1]),a(l[2]),s(l[3])]]}));return o})}catch(_){return null}};
+try{W=lessons(JSON.parse(localStorage.getItem(LK)))||W0}catch(e){}
+const dl=(data,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));a.download=name+'-'+new Date().toLocaleDateString('en-CA')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 
 const parse=s=>{const a=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return a?new Date(+a[1],a[2]-1,+a[3]):null};
 const weekOf=(start,today)=>{if(!start)return 0;const d=Math.round((new Date(today.getFullYear(),today.getMonth(),today.getDate())-start)/864e5);const w=Math.floor(d/7)+1;return d>=0&&w<=12?w:0};
@@ -354,6 +362,8 @@ function vGuide(){return `<section class="panel"><h2>Setup</h2><div class="set">
 <label>Week 1 starts on (a Monday)<input type="date" id="start" value="${esc(S.start)}"></label></div>
 <h2 style="margin-top:24px">Backup</h2><p class="muted">Progress is saved in this browser. Export a backup file now and then, or to move progress to another device, then import it there.</p>
 <div class="kids"><button class="btn" data-exp="1">Export progress</button><label class="btn">Import progress<input type="file" id="imp" accept=".json,application/json" style="position:absolute;opacity:0;width:1px"></label></div>
+<h2 style="margin-top:24px">Lessons</h2><p class="muted">${W===W0?'Using the built-in 12-week plan.':'Using imported lessons (on this device only).'} To change lessons: export them, edit the file, then import it. The file must keep 12 weeks and the same fields. Ticks and stars stay with each week and subject.</p>
+<div class="kids"><button class="btn" data-lexp="1">Export lessons</button><label class="btn">Import lessons<input type="file" id="limp" accept=".json,application/json" style="position:absolute;opacity:0;width:1px"></label>${W===W0?'':'<button class="btn" data-lreset="1">Use built-in lessons</button>'}</div>
 </section><div class="grid2" style="margin-top:18px"><section class="panel"><h2>How to use the tracker</h2><ol>
 <li><b>Taught</b>: you delivered Monday’s lesson.</li><li><b>Practised</b>: the child did the Tuesday–Thursday exercises.</li><li><b>Checked</b>: the Friday check is done.</li>
 <li><b>Stars</b>: ★ needs more practice · ★★ nearly there · ★★★ secure. Under 2 stars: repeat 2 exercises on the next Thursday.</li>
@@ -466,7 +476,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 if(d.wk)ui.wk=+d.wk;else if(d.kid)ui.kid=d.kid;
 else if(d.tick){const[k,n,s,i]=d.tick.split('|'),key=k+n+s,r=structuredClone(rec(k,n,s));r.d[i]=r.d[i]?0:1;S.t[key]=r;save()}
 else if(d.star){const[k,n,s,v]=d.star.split('|'),key=k+n+s,r=structuredClone(rec(k,n,s));r.s=r.s==+v?0:+v;S.t[key]=r;save()}
-else if(d.exp){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='home-learning-progress-'+new Date().toLocaleDateString('en-CA')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);return}
+else if(d.exp){dl(S,'home-learning-progress');return}
+else if(d.lexp){let raw=null;try{raw=JSON.parse(localStorage.getItem(LK))}catch(_){}dl(W!==W0&&raw||W0,'home-learning-lessons');return}
+else if(d.lreset){if(!confirm('Go back to the built-in lessons? Export your imported lessons first if you want to keep them.'))return;try{localStorage.removeItem(LK)}catch(_){}W=W0;st.textContent='Using the built-in lessons'}
 else if(d.go){const[k,n]=d.go.split('|');ui.kid=k;ui.wk=+n;location.hash='week';return}
 else return;render()});
 m.addEventListener('input',e=>{const t=e.target,d=t.dataset;
@@ -478,10 +490,12 @@ else if(t.id==='start')S.start=t.value;
 else if(d.ms){S.m[d.ms]=t.checked}
 else return;save()});
 m.addEventListener('change',async e=>{const t=e.target;if(t.dataset.name)top();if(t.id==='start'){const c=cur();if(c)ui.wk=c;top()}
-else if(t.id==='imp'&&t.files[0]){try{const d=JSON.parse(await t.files[0].text());if(!d||typeof d!=='object'||!d.t)throw 0;load(d);save();render();st.textContent='Progress imported'}catch(_){st.textContent='That file is not a planner backup; nothing was changed'}t.value=''}});
+else if(t.id==='imp'&&t.files[0]){try{const d=JSON.parse(await t.files[0].text());if(!d||typeof d!=='object'||!d.t)throw 0;load(d);save();render();st.textContent='Progress imported'}catch(_){st.textContent='That file is not a planner backup; nothing was changed'}t.value=''}
+else if(t.id==='limp'&&t.files[0]){try{const d=JSON.parse(await t.files[0].text()),l=lessons(d);if(!l)throw 0;localStorage.setItem(LK,JSON.stringify(d));W=l;render();st.textContent='Lessons imported'}catch(_){st.textContent='That file is not a 12-week lesson file; nothing was changed'}t.value=''}});
 addEventListener('hashchange',render);mq.addEventListener('change',render);
 
 console.assert(W.length===12&&W.every(w=>['o','y'].every(k=>SUB.every(([s])=>w[k][s].length===4&&w[k][s][2].length>=4))),'curriculum data shape');
+console.assert(lessons(W0)?.length===12&&lessons(W0.slice(1))===null&&lessons([...W0.slice(0,11),{...W0[11],th:'<img>'}])[11].th==='&lt;img&gt;'&&lessons([...W0.slice(0,11),{...W0[11],tog:[1]}])===null,'lesson import');
 console.assert(weekOf(new Date(2026,0,5),new Date(2026,0,11))===1&&weekOf(new Date(2026,0,5),new Date(2026,0,12))===2&&weekOf(new Date(2026,0,5),new Date(2026,0,4))===0,'week maths');
 
 ui.wk=cur()||1;render();
