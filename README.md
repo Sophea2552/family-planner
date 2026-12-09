@@ -60,6 +60,16 @@ Then on GitHub go to Settings → Pages → Source: *Deploy from a branch*, choo
 
 Setup & guide → **Export lessons** downloads the current lessons as a `.json` file. Edit the text in that file, then use **Import lessons**. The file must keep 12 weeks and the same fields (the shape below). Imported lessons are saved in that browser only; **Use built-in lessons** switches back. Ticks and stars stay with each week and subject, so they carry over to the new lessons.
 
+A lesson file can be one 12-week list (one language) or both languages: `{"en": [12 weeks], "km": [12 weeks]}`. [lessons/cia-grade5-grade1.json](lessons/cia-grade5-grade1.json) is in the two-language form.
+
+### Terms
+
+The CIA FIRST plan comes in three 12-week terms: [term 1](lessons/cia-grade5-grade1.json), [term 2](lessons/cia-grade5-grade1-term2.json) (deepens Grade 5 and Grade 1) and [term 3](lessons/cia-grade5-grade1-term3.json) (finishes the year and previews Grade 6 and Grade 2). To move to the next term: Setup & guide → **Start a new term** (downloads a progress backup, then clears ticks, stars, notes, reading, milestones and the start date), **Import lessons** with the next term's file, and set the new start date. Import an old backup to look back at a finished term.
+
+## Language
+
+Setup & guide → **Language · ភាសា** switches between English and Khmer on that device. The menus, timetable, milestones, badges and messages are translated in the `T` table in `index.html`; a string missing from `T` shows in English. Lessons switch too when the lesson set has a `km` version (the built-in Khmer lessons are in `W0KM`). In Khmer lessons, English-subject words the child must learn stay in English.
+
 ## Edit the curriculum
 
 The built-in lessons are in the `W0` array near the top of the `<script>` in `index.html`. Each week has:
